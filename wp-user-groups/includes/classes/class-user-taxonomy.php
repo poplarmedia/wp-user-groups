@@ -313,7 +313,7 @@ class WP_User_Taxonomy {
 		// Get the taxonomy
 		$tax     = get_taxonomy( $this->taxonomy );
 		$user_id = ! empty( $_GET['user_id'] )
-			? (int) $_GET['user_id']
+			? absint( $_GET['user_id'] )
 			: get_current_user_id();
 
 		// Bail if current user cannot assign terms to this user for this taxonomy
@@ -382,7 +382,7 @@ class WP_User_Taxonomy {
 
 		// Get terms from the $_POST global if available
 		$terms = isset( $_POST[ $this->taxonomy ] )
-			? $_POST[ $this->taxonomy ]
+			? array_map( 'sanitize_text_field', (array) $_POST[ $this->taxonomy ] )
 			: null;
 
 		// Set terms for user
@@ -1110,7 +1110,7 @@ class WP_User_Taxonomy {
 		}
 
 		// Sanitize taxonomies
-		$groups = array_map( 'sanitize_key', explode( ',', $_GET[ $this->taxonomy ] ) );
+		$groups = array_map( 'sanitize_key', explode( ',', sanitize_text_field( $_GET[ $this->taxonomy ] ) ) );
 
 		// Get terms
 		foreach ( $groups as $group ) {
